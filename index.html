@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumière（ルミエール） | 素肌が輝く、あなただけの美容サロン</title>
+
+  <!-- Google Fonts: Cormorant Garamond（見出し用セリフ体）+ Noto Sans JP（本文用）-->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    // ===== Tailwind カスタムテーマ設定 =====
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:   '#FAF7F2',      // クリームホワイト（背景メイン）
+            beige:   '#EDE4D6',      // ソフトベージュ
+            'beige-dark': '#D9CCBB', // 少し濃いベージュ（ライン用）
+            sage:    '#8A9B8E',      // セージグリーン
+            'sage-light': '#C4D0C6',// 薄いセージ
+            gold:    '#B8975A',      // ゴールド（アクセント）
+            'gold-light': '#D4B47A',// 薄いゴールド
+            'text-main': '#3A3328', // メインテキスト（温かみのあるブラック）
+            'text-sub':  '#7A6E64', // サブテキスト
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans:  ['"Noto Sans JP"', '"Hiragino Kaku Gothic ProN"', '"Yu Gothic"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ===== グローバルスタイル ===== */
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FAF7F2;
+      color: #3A3328;
+      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      font-weight: 300;
+      /* 固定フッターの高さ分だけ余白を確保 */
+      padding-bottom: 72px;
+    }
+
+    /* ===== 見出し用セリフフォント ===== */
+    .font-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: 0.04em;
+    }
+
+    /* ===== ゴールドのテキスト装飾 ===== */
+    .text-gold { color: #B8975A; }
+
+    /* ===== セクション共通: 贅沢な余白 ===== */
+    .section-padding { padding: 80px 24px; }
+    @media (min-width: 768px) {
+      .section-padding { padding: 120px 40px; }
+    }
+
+    /* ===== 細い水平線（ゴールド） ===== */
+    .divider {
+      width: 48px;
+      height: 1px;
+      background-color: #B8975A;
+      margin: 24px auto;
+    }
+
+    /* ===== フェードインアニメーション（IntersectionObserver で付与） ===== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== Hero: 文字の影（背景に溶け込まないよう） ===== */
+    .hero-text-shadow { text-shadow: 0 2px 16px rgba(58,51,40,0.35); }
+
+    /* ===== LINE固定ボタンの波紋エフェクト ===== */
+    @keyframes ripple {
+      0%   { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .ripple-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: rgba(184, 151, 90, 0.4);
+      animation: ripple 2s ease-out infinite;
+    }
+
+    /* ===== 画像ホバー: 静かなスケール ===== */
+    .img-hover { transition: transform 1s ease; overflow: hidden; }
+    .img-hover img { transition: transform 1s ease; }
+    .img-hover:hover img { transform: scale(1.04); }
+
+    /* ===== ナビ: スクロール後に背景を追加 ===== */
+    #navbar.scrolled {
+      background: rgba(250, 247, 242, 0.97);
+      box-shadow: 0 1px 0 rgba(184,151,90,0.15);
+    }
+  </style>
+</head>
+
+<body class="antialiased">
+
+  <!-- =====================================================
+       ナビゲーション（固定・透明→スクロールで白）
+  ====================================================== -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-500 px-6 py-5 flex items-center justify-between">
+    <!-- ロゴ -->
+    <a href="#" class="font-display text-xl tracking-widest text-gold">Lumière</a>
+    <!-- ナビリンク（デスクトップのみ表示） -->
+    <ul class="hidden md:flex gap-8 text-xs tracking-widest text-text-sub">
+      <li><a href="#concept" class="hover:text-gold transition-colors">コンセプト</a></li>
+      <li><a href="#care" class="hover:text-gold transition-colors">こだわり</a></li>
+      <li><a href="#trial" class="hover:text-gold transition-colors">初回案内</a></li>
+      <li><a href="#access" class="hover:text-gold transition-colors">アクセス</a></li>
+    </ul>
+    <!-- ナビ内予約ボタン（デスクトップ） -->
+    <a href="https://lin.ee/XXXXXXX" target="_blank" rel="noopener"
+       class="hidden md:inline-block text-xs tracking-widest border border-gold text-gold px-5 py-2 hover:bg-gold hover:text-cream transition-all duration-300">
+      <!-- ↑ あなたのLINE公式アカウントURLに変更してください -->
+      LINEで予約
+    </a>
+  </nav>
+
+
+  <!-- =====================================================
+       1. HERO セクション
+  ====================================================== -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+
+    <!--
+      ======================================
+      【画像差し替え箇所 - Hero背景】
+      下記 style の background-image URL を
+      お好みの画像に変更してください。
+      推奨キーワード: "morning light spa", "natural skincare aesthetic"
+      現在の画像: 光が差し込む明るいナチュラル空間
+      ======================================
+    -->
+    <div class="absolute inset-0 z-0"
+         style="background-image: url('https://images.unsplash.com/photo-1600428877878-1a0fd85beda8?w=1600&auto=format&fit=crop&q=80');
+                background-size: cover; background-position: center;">
+    </div>
+
+    <!-- オーバーレイ: クリームがかった柔らかな膜 -->
+    <div class="absolute inset-0 z-0" style="background: linear-gradient(to bottom, rgba(250,247,242,0.55) 0%, rgba(58,51,40,0.35) 100%);"></div>
+
+    <!-- Hero コンテンツ -->
+    <div class="relative z-10 text-center px-6 max-w-2xl mx-auto">
+      <!-- サブタイトル -->
+      <p class="text-xs tracking-[0.4em] text-gold mb-6 font-sans font-light">
+        NATURAL BEAUTY SALON
+      </p>
+
+      <!-- メインコピー（セリフ体） -->
+      <h1 class="font-display text-3xl md:text-5xl text-cream hero-text-shadow leading-relaxed mb-6">
+        ファンデーションを、<br>卒業する。
+      </h1>
+      <p class="font-display text-lg md:text-2xl text-cream hero-text-shadow leading-loose mb-10">
+        素肌が内側から発光する、<br>あなた本来の輝きへ。
+      </p>
+
+      <!-- CTA ボタン -->
+      <a href="https://lin.ee/XXXXXXX" target="_blank" rel="noopener"
+         class="inline-block bg-gold text-cream text-sm tracking-widest px-8 py-4 hover:bg-gold-light transition-all duration-300 shadow-lg">
+        <!-- ↑ あなたのLINE公式アカウントURLに変更してください -->
+        LINE予約で空き状況を確認する
+      </a>
+
+      <!-- スクロール促進 -->
+      <div class="mt-16 flex flex-col items-center gap-2 text-cream opacity-70">
+        <span class="text-xs tracking-widest">scroll</span>
+        <div class="w-px h-10" style="background: linear-gradient(to bottom, rgba(250,247,242,0.8), transparent);"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================
+       2. コンセプト セクション
+  ====================================================== -->
+  <section id="concept" class="section-padding bg-cream">
+    <div class="max-w-4xl mx-auto">
+
+      <!-- セクションラベル -->
+      <div class="text-center fade-in">
+        <p class="text-xs tracking-[0.4em] text-gold mb-3">CONCEPT</p>
+        <div class="divider"></div>
+      </div>
+
+      <!-- 見出し -->
+      <div class="text-center mb-16 fade-in">
+        <h2 class="font-display text-3xl md:text-4xl text-text-main leading-relaxed">
+          「隠すケア」から<br>「育てるケア」へ。
+        </h2>
+      </div>
+
+      <!-- コンテンツ: 2カラム（スマホは1カラム） -->
+      <div class="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+
+        <!-- 画像 -->
+        <!--
+          ======================================
+          【画像差し替え箇所 - コンセプト】
+          推奨キーワード: "aesthetic skincare routine", "minimal beauty"
+          ======================================
+        -->
+        <div class="img-hover rounded-none overflow-hidden fade-in">
+          <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=900&auto=format&fit=crop&q=80"
+               alt="ナチュラルスキンケア"
+               class="w-full aspect-square object-cover" />
+        </div>
+
+        <!-- テキスト -->
+        <div class="fade-in space-y-6">
+          <p class="text-text-sub text-sm leading-loose">
+            ファンデーションで素肌を「隠す」のではなく、素肌そのものを美しく「育てる」。<br>
+            Lumièreが目指すのは、そんな本質的なケアです。
+          </p>
+
+          <!-- 特徴リスト -->
+          <div class="space-y-6 pt-4">
+            <div class="border-l-2 border-gold pl-5">
+              <h3 class="font-sans font-medium text-text-main text-sm tracking-wide mb-2">
+                ハンド技術へのこだわり
+              </h3>
+              <p class="text-text-sub text-xs leading-relaxed">
+                機械に頼らず、熟練した手技のみで肌と対話します。あなたの肌の声を直接感じ取り、その日その時の状態に合わせたケアをお届けします。
+              </p>
+            </div>
+            <div class="border-l-2 border-gold pl-5">
+              <h3 class="font-sans font-medium text-text-main text-sm tracking-wide mb-2">
+                パーソナル栄養アドバイス
+              </h3>
+              <p class="text-text-sub text-xs leading-relaxed">
+                外側からのケアだけでなく、内側からの美しさを引き出すための食事・生活習慣のアドバイスも。あなただけのプログラムをご提案します。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================
+       3. こだわり セクション（ベージュ背景）
+  ====================================================== -->
+  <section id="care" class="section-padding" style="background-color: #EDE4D6;">
+    <div class="max-w-4xl mx-auto">
+
+      <div class="text-center fade-in">
+        <p class="text-xs tracking-[0.4em] text-gold mb-3">OUR SPACE</p>
+        <div class="divider"></div>
+      </div>
+
+      <div class="text-center mb-16 fade-in">
+        <h2 class="font-display text-3xl md:text-4xl text-text-main leading-relaxed">
+          誰にも邪魔されない、<br>あなたのための「自分時間」
+        </h2>
+      </div>
+
+      <!-- 画像 + テキスト（逆順） -->
+      <div class="grid md:grid-cols-2 gap-12 md:gap-16 items-center">
+
+        <!-- テキスト（スマホでは画像の後） -->
+        <div class="fade-in space-y-6 md:order-1 order-2">
+          <p class="text-text-sub text-sm leading-loose">
+            完全予約制・完全個室。<br>
+            施術中は、あなた以外の声も、視線も、気配も、一切ありません。
+          </p>
+          <p class="text-text-sub text-sm leading-loose">
+            アロマが静かに漂い、やわらかな光の中でただ自分のために過ごす時間。<br>
+            それが Lumière のお約束です。
+          </p>
+
+          <!-- 特徴タグ -->
+          <div class="flex flex-wrap gap-3 pt-2">
+            <span class="text-xs tracking-widest text-sage border border-sage px-3 py-1">完全予約制</span>
+            <span class="text-xs tracking-widest text-sage border border-sage px-3 py-1">完全個室</span>
+            <span class="text-xs tracking-widest text-sage border border-sage px-3 py-1">女性専用</span>
+            <span class="text-xs tracking-widest text-sage border border-sage px-3 py-1">1日4名限定</span>
+          </div>
+        </div>
+
+        <!-- 画像 -->
+        <!--
+          ======================================
+          【画像差し替え箇所 - こだわり（空間）】
+          推奨キーワード: "minimalist spa interior", "luxury treatment room"
+          ======================================
+        -->
+        <div class="img-hover overflow-hidden fade-in md:order-2 order-1">
+          <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=900&auto=format&fit=crop&q=80"
+               alt="サロンの個室空間"
+               class="w-full aspect-square object-cover" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================
+       4. 初回案内 セクション
+  ====================================================== -->
+  <section id="trial" class="section-padding bg-cream">
+    <div class="max-w-3xl mx-auto text-center">
+
+      <div class="fade-in">
+        <p class="text-xs tracking-[0.4em] text-gold mb-3">FIRST VISIT</p>
+        <div class="divider"></div>
+      </div>
+
+      <div class="fade-in mb-12">
+        <h2 class="font-display text-3xl md:text-4xl text-text-main leading-relaxed mb-6">
+          まずは今の肌状態を<br>知ることから。
+        </h2>
+        <p class="text-text-sub text-sm leading-loose max-w-lg mx-auto">
+          初回は、じっくり時間をかけてカウンセリングを行います。<br>
+          あなたの肌の歴史・生活習慣・お悩みをすべて丁寧に聞かせてください。<br>
+          施術後に高額コースを無理に勧めることは一切ございません。
+        </p>
+      </div>
+
+      <!-- 画像 -->
+      <!--
+        ======================================
+        【画像差し替え箇所 - 初回案内】
+        推奨キーワード: "soft hand massage", "facial treatment gentle"
+        ======================================
+      -->
+      <div class="img-hover overflow-hidden mb-12 fade-in max-w-xl mx-auto">
+        <img src="https://images.unsplash.com/photo-1559757175-5700dde675bc?w=900&auto=format&fit=crop&q=80"
+             alt="カウンセリングと施術"
+             class="w-full aspect-video object-cover" />
+      </div>
+
+      <!-- 初回メニュー概要 -->
+      <div class="fade-in grid grid-cols-3 gap-4 max-w-lg mx-auto mb-12">
+        <div class="py-6 px-2" style="background-color: #EDE4D6;">
+          <p class="text-gold text-xs tracking-widest mb-1">STEP 1</p>
+          <p class="text-text-main text-xs leading-relaxed">カウンセリング<br>（30分）</p>
+        </div>
+        <div class="py-6 px-2" style="background-color: #EDE4D6;">
+          <p class="text-gold text-xs tracking-widest mb-1">STEP 2</p>
+          <p class="text-text-main text-xs leading-relaxed">肌診断<br>（15分）</p>
+        </div>
+        <div class="py-6 px-2" style="background-color: #EDE4D6;">
+          <p class="text-gold text-xs tracking-widest mb-1">STEP 3</p>
+          <p class="text-text-main text-xs leading-relaxed">トライアル<br>施術（60分）</p>
+        </div>
+      </div>
+
+      <!-- 安心メッセージ -->
+      <div class="fade-in inline-block border border-gold px-8 py-5 text-sm text-text-sub leading-relaxed">
+        <span class="text-gold font-medium">ご安心ください。</span><br>
+        施術後の無理な勧誘・強引な契約は一切行いません。<br>
+        まずはお気軽にご相談ください。
+      </div>
+
+      <!-- CTA -->
+      <div class="fade-in mt-12">
+        <a href="https://lin.ee/XXXXXXX" target="_blank" rel="noopener"
+           class="inline-block bg-gold text-cream text-sm tracking-widest px-10 py-4 hover:bg-gold-light transition-all duration-300">
+          <!-- ↑ あなたのLINE公式アカウントURLに変更してください -->
+          初回カウンセリングを予約する
+        </a>
+        <p class="text-text-sub text-xs mt-4 tracking-wide">LINEで簡単に空き状況をご確認いただけます</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================
+       5. アクセス & フッター セクション
+  ====================================================== -->
+  <section id="access" class="section-padding" style="background-color: #3A3328;">
+    <div class="max-w-4xl mx-auto">
+
+      <div class="text-center fade-in">
+        <p class="text-xs tracking-[0.4em] text-gold mb-3">ACCESS</p>
+        <div class="divider"></div>
+      </div>
+
+      <div class="text-center mb-12 fade-in">
+        <h2 class="font-display text-3xl text-cream leading-relaxed">
+          サロン情報
+        </h2>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-10 fade-in">
+
+        <!-- 住所・電話・営業時間 -->
+        <div class="space-y-6 text-cream text-sm">
+          <div>
+            <p class="text-gold text-xs tracking-widest mb-2">SALON NAME</p>
+            <p class="font-display text-xl">Lumière（ルミエール）</p>
+          </div>
+          <div>
+            <p class="text-gold text-xs tracking-widest mb-2">ADDRESS</p>
+            <!--
+              ======================================
+              【テキスト差し替え箇所 - 住所】
+              実際の住所に変更してください。
+              ======================================
+            -->
+            <p class="text-cream/80 text-xs leading-relaxed">〒000-0000<br>○○県○○市○○町0-0-0<br>○○ビル 3F</p>
+          </div>
+          <div>
+            <p class="text-gold text-xs tracking-widest mb-2">HOURS</p>
+            <p class="text-cream/80 text-xs leading-relaxed">
+              火〜土 10:00 – 19:00<br>
+              日・月・祝 定休日<br>
+              ※完全予約制
+            </p>
+          </div>
+          <div>
+            <p class="text-gold text-xs tracking-widest mb-2">ACCESS</p>
+            <p class="text-cream/80 text-xs leading-relaxed">○○線「○○駅」徒歩3分</p>
+          </div>
+
+          <!-- SNSリンク -->
+          <div class="flex gap-4 pt-2">
+            <!--
+              ======================================
+              【リンク差し替え箇所 - Instagram】
+              href をあなたのInstagramプロフィールURLに変更してください。
+              ======================================
+            -->
+            <a href="https://www.instagram.com/your_account/" target="_blank" rel="noopener"
+               class="flex items-center gap-2 text-xs tracking-widest border border-gold/50 text-gold px-4 py-2 hover:border-gold hover:bg-gold hover:text-cream transition-all duration-300">
+              <!-- Instagram SVGアイコン -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                <circle cx="12" cy="12" r="5"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+              Instagram
+            </a>
+
+            <!--
+              ======================================
+              【リンク差し替え箇所 - LINE】
+              href をあなたのLINE公式アカウントURLに変更してください。
+              ======================================
+            -->
+            <a href="https://lin.ee/XXXXXXX" target="_blank" rel="noopener"
+               class="flex items-center gap-2 text-xs tracking-widest bg-gold text-cream px-4 py-2 hover:bg-gold-light transition-all duration-300">
+              <!-- LINE SVGアイコン（簡略版） -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.919 1.556 5.523 3.98 7.238l-.494 3.616a.3.3 0 0 0 .444.316l4.007-2.18c.686.095 1.384.143 2.063.143 5.523 0 10-4.145 10-9.133C22 6.145 17.523 2 12 2z"/>
+              </svg>
+              LINE予約
+            </a>
+          </div>
+        </div>
+
+        <!-- Google マップ埋め込みエリア -->
+        <div class="fade-in">
+          <!--
+            ======================================
+            【Googleマップ差し替え箇所】
+            以下の <div> をGoogleマップの埋め込みコード（<iframe>）に
+            置き換えてください。
+            取得方法: Googleマップ → 共有 → 地図を埋め込む → HTMLをコピー
+            ======================================
+          -->
+          <div class="w-full h-64 md:h-80 flex items-center justify-center text-center"
+               style="background-color: #4A4038; border: 1px solid rgba(184,151,90,0.3);">
+            <div>
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+                   fill="none" stroke="#B8975A" stroke-width="1.5" class="mx-auto mb-3">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <p class="text-gold/70 text-xs tracking-widest">ここにGoogleマップを<br>埋め込んでください</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- コピーライト -->
+      <div class="mt-16 pt-8 border-t border-gold/20 text-center fade-in">
+        <p class="font-display text-2xl text-gold tracking-widest mb-3">Lumière</p>
+        <p class="text-cream/40 text-xs tracking-widest">© 2025 Lumière All Rights Reserved.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================
+       固定フッター: LINE予約ボタン（常時表示）
+  ====================================================== -->
+  <!--
+    ======================================
+    【リンク差し替え箇所 - 固定LINEボタン】
+    href をあなたのLINE公式アカウントURLに変更してください。
+    ======================================
+  -->
+  <div class="fixed bottom-0 left-0 right-0 z-50 px-4 py-3"
+       style="background: rgba(250,247,242,0.97); border-top: 1px solid rgba(184,151,90,0.25); backdrop-filter: blur(8px);">
+    <a href="https://lin.ee/XXXXXXX" target="_blank" rel="noopener"
+       class="relative flex items-center justify-center gap-3 w-full max-w-lg mx-auto py-4 bg-gold text-cream text-sm tracking-widest hover:bg-gold-light transition-all duration-300 overflow-hidden">
+      <!-- 波紋エフェクト -->
+      <span class="ripple-ring"></span>
+      <!-- LINE アイコン -->
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.919 1.556 5.523 3.98 7.238l-.494 3.616a.3.3 0 0 0 .444.316l4.007-2.18c.686.095 1.384.143 2.063.143 5.523 0 10-4.145 10-9.133C22 6.145 17.523 2 12 2z"/>
+      </svg>
+      LINEで予約する・空き状況を確認する
+    </a>
+  </div>
+
+
+  <!-- =====================================================
+       JavaScript: スクロール演出
+  ====================================================== -->
+  <script>
+    // ===== ナビバー: スクロールで背景を追加 =====
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 60) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // ===== フェードイン: IntersectionObserver =====
+    const fadeEls = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          // 同一セクション内で少しずつ遅延
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, 120 * (entry.target.dataset.delay || 0));
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    // 同じ親を持つ要素に順番で遅延を設定
+    fadeEls.forEach(el => {
+      const siblings = el.parentElement.querySelectorAll('.fade-in');
+      siblings.forEach((sib, i) => { sib.dataset.delay = i; });
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>
